@@ -11,7 +11,7 @@
   function setTheme(t) {
     document.documentElement.setAttribute("data-theme", t);
     try { localStorage.setItem("pccms-theme", t); } catch (e) {}
-    $$("[data-theme-btn]").forEach(function (b) { b.classList.toggle("on", b.dataset.themeBtn === t); });
+    $$("[data-theme-btn]").forEach(function (b) { var on = b.dataset.themeBtn === t; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); b.parentNode.classList.toggle("second", t === "dark"); });
   }
   $$("[data-theme-btn]").forEach(function (b) { b.addEventListener("click", function () { setTheme(b.dataset.themeBtn); }); });
   setTheme(document.documentElement.getAttribute("data-theme") || "light");
@@ -212,6 +212,36 @@
   var scrim = document.getElementById("navscrim");
   if (scrim) scrim.addEventListener("click", function () { set(false, false); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && small()) set(false, false); });
+
+  // The highlight glides from the item of the previous page to the item of this page.
+  var nav = document.querySelector(".nav"), active = nav && nav.querySelector("a.active");
+  if (active) {
+    var ind = document.createElement("span"), before = null;
+    ind.className = "nav-ind"; ind.setAttribute("aria-hidden", "true");
+    try { before = sessionStorage.getItem("pccms-nav-top"); } catch (e) {}
+    var place = function () { ind.style.height = active.offsetHeight + "px"; ind.style.transform = "translateY(" + active.offsetTop + "px)"; };
+    place();
+    if (before !== null && isFinite(before)) ind.style.transform = "translateY(" + Number(before) + "px)";
+    nav.insertBefore(ind, nav.firstChild); nav.classList.add("has-ind");
+    void ind.offsetHeight;                                   // the start position must be painted before it moves
+    ind.classList.add("move"); place();
+    try { sessionStorage.setItem("pccms-nav-top", active.offsetTop); } catch (e) {}
+    if (window.ResizeObserver) new ResizeObserver(place).observe(nav);
+    active.scrollIntoView({ block: "nearest" });
+  }
+  // Icons only: the name of the item is shown next to the icon.
+  var tip = document.createElement("div");
+  tip.className = "nav-tip"; tip.setAttribute("aria-hidden", "true"); body.appendChild(tip);
+  function showTip(e) {
+    var a = e.target.closest && e.target.closest(".nav a");
+    if (!a || small() || !body.classList.contains("nav-closed")) { tip.classList.remove("on"); return; }
+    var r = a.getBoundingClientRect();
+    tip.textContent = a.querySelector(".nl").textContent; tip.style.left = r.right + 8 + "px"; tip.style.top = r.top + r.height / 2 + "px"; tip.classList.add("on");
+  }
+  ["mouseover", "focusin"].forEach(function (n) { document.addEventListener(n, showTip); });
+  ["scroll", "click"].forEach(function (n) { document.addEventListener(n, function () { tip.classList.remove("on"); }, true); });
+  // Size changes are animated only after the first paint, so opening a page never replays them.
+  requestAnimationFrame(function () { requestAnimationFrame(function () { body.classList.add("nav-ready"); }); });
 })();
 
 /* Tracking form: suggest insured names from the main database while typing */

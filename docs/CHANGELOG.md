@@ -2,6 +2,17 @@
 
 Newest first. "Upgrade" notes say what to do with an existing database; `flask init-db` migrates older databases automatically unless stated otherwise.
 
+## v17 — System Admin rebuild
+* New admin **Dashboard**: a to-do list (locked accounts, password requests, failed e-mails, old backup) and an interactive report in the style of BI Desktop (one page with cards, dropdown filters, visuals that filter each other, focus mode, show as table). It shows counts only, never patient data or amounts.
+* New pages: Clinic access, Password requests (the Claims Officer can still decide too), Roles and access, Security, Announcements, E-mail, Backup and health, Company settings.
+* Users: last sign-in, unlock, CSV. Audit trail: filters, CSV; details that may name a patient are now hidden from the System Admin (the officer still sees them).
+* Sign-in rules (wrong passwords, lock time, password length) can be changed by the admin. Defaults are the same as before.
+* The hotline is shown on the sign-in page; address and hotline are printed on slips.
+* Side menu (all roles): an icon for every item, a highlight that glides to the open page, and an icons-only mode with name labels instead of a hidden menu. Motion is off when the device asks for reduced motion.
+* Top bar: language switch with the UK and Cambodia flags, sun / moon theme switch, bell icon, user menu with role. The sign-in page uses the same switches.
+* After sign-in the admin now lands on the Dashboard instead of Users.
+* Upgrade: automatic. One new table (`announcements`) and one index are added; no existing row is changed.
+
 ## v16 — code review and documentation pass
 * Removed dead code: unused imports in 7 modules, 49 unused UI text keys (and 2 duplicated keys, the obsolete `Outstanding` / `Payment Done` texts), 6 unused CSS rules.
 * New test: upgrade from a pre-Finance database (`Outstanding` / `PaymentDone` become `Received` / `BringFromFinance`). The suite now has 143 tests.

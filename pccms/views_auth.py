@@ -5,12 +5,11 @@ from datetime import datetime, timedelta
 from flask import Blueprint, abort, g, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from .core import (EMAIL_RE, TZ, audit, flash_t, get_db, home_for, login_required, now, password_problem, q, safe_next)
+from .core import (EMAIL_RE, TZ, audit, flash_t, get_db, home_for, login_required, now, password_problem, q, safe_next, security_rule)
 from .mailer import queue_mail, send_pending
 from .services import notify
 
 bp = Blueprint("auth", __name__)
-MAX_FAILS, LOCK_MINUTES = 5, 10
 PENDING_TTL_HOURS, APPROVED_TTL_HOURS = 48, 24      # an un-answered request expires; an approval must be used within a day
 MAX_RESET_REQUESTS_PER_HOUR = 3                     # per account: stops notification flooding and approval-queue abuse
 _DUMMY_HASH = generate_password_hash("not-a-real-password")   # makes unknown-user logins cost the same as real ones
@@ -30,6 +29,37 @@ def reset_status(req):
     if st == "approved" and (req["decided_at"] or req["created_at"]) < _ago(hours=APPROVED_TTL_HOURS):
         return "expired"
     return st
+
+
+def decide_password_request(rid, decision):
+    """Approve or reject a reset request (used by the Claims Officer and the System Admin). Flashes the result."""
+    if decision not in ("approve", "reject"):
+        abort(404)
+    req = q("SELECT * FROM password_requests WHERE id=?", (rid,), one=True)
+    if req is None:
+        abort(404)
+    status = reset_status(req)
+    if status == "expired":
+        flash_t("request_expired", "err")
+        return
+    db = get_db()
+    # The status is checked again in the UPDATE: an officer and an admin may decide at the same moment.
+    if status != "pending" or db.execute("UPDATE password_requests SET status=?, decided_at=?, decided_by=? WHERE id=? AND status='pending'",
+                                         ("approved" if decision == "approve" else "rejected", now(), g.user["id"], rid)).rowcount != 1:
+        flash_t("already_decided", "err")
+        return
+    db.execute("UPDATE notifications SET is_read=1 WHERE type='password_request' AND ref_id=?", (rid,))
+    audit("password_request." + decision, "user", req["user_id"])
+    u = q("SELECT email, username FROM users WHERE id=?", (req["user_id"],), one=True)
+    link = url_for("auth.forgot_status", token=req["token"], _external=True)
+    if decision == "approve":
+        subj, body = "PCCMS: your password reset was approved", ("Hello %s,\n\nThe Medical Claims Department approved your password reset request.\nOpen this link and choose a new password (valid for %d hours):\n%s\n\nIf you did not ask for this, tell the Medical Claims Department." % (u["username"], APPROVED_TTL_HOURS, link))
+    else:
+        subj, body = "PCCMS: your password reset was not approved", "Hello %s,\n\nYour password reset request was not approved. Please contact the Medical Claims Department." % u["username"]
+    rid_mail = queue_mail(u["email"], subj, body)
+    db.commit()
+    send_pending(rid_mail, u["email"], subj, body)
+    flash_t("decided")
 
 
 @bp.route("/")
@@ -65,10 +95,11 @@ def login():
             return redirect(safe_next(request.args.get("next")) or home_for(u))
         else:
             if u:
+                max_fails, lock_minutes = security_rule("max_failed_logins"), security_rule("lock_minutes")
                 fails = u["failed_attempts"] + 1
-                locked = (datetime.now(TZ) + timedelta(minutes=LOCK_MINUTES)).strftime("%Y-%m-%d %H:%M:%S") if fails >= MAX_FAILS else None
+                locked = (datetime.now(TZ) + timedelta(minutes=lock_minutes)).strftime("%Y-%m-%d %H:%M:%S") if fails >= max_fails else None
                 db.execute("UPDATE users SET failed_attempts=?, locked_until=? WHERE id=?", (0 if locked else fails, locked, u["id"]))
-            audit("login.locked" if u and fails >= MAX_FAILS else "login.failed", "user", u["id"] if u else None, "".join(ch for ch in username if ch.isprintable())[:64])
+            audit("login.locked" if u and fails >= max_fails else "login.failed", "user", u["id"] if u else None, "".join(ch for ch in username if ch.isprintable())[:64])
             db.commit()
             error = "login_failed"
     return render_template("auth/login.html", error=error)

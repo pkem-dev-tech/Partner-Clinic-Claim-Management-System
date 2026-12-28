@@ -13,7 +13,7 @@ from .core import (csv_safe, STATUS_LABEL, CLAIM_TYPES, EMAIL_RE, PHONE_RE, STAT
 from . import services
 from .services import Blocked, analytics, officer_review as review_claims
 from .mailer import queue_mail, send_pending
-from .views_auth import APPROVED_TTL_HOURS, reset_status
+from .views_auth import decide_password_request, reset_status
 from .views_common import render_slip
 
 bp = Blueprint("officer", __name__, url_prefix="/officer")
@@ -306,32 +306,7 @@ def notifications_read():
 
 @bp.route("/password-requests/<id:rid>/<decision>", methods=["POST"])
 def password_decision(rid, decision):
-    if decision not in ("approve", "reject"):
-        abort(404)
-    req = q("SELECT * FROM password_requests WHERE id=?", (rid,), one=True)
-    if req is None:
-        abort(404)
-    status = reset_status(req)
-    if status == "expired":
-        flash_t("request_expired", "err")
-    elif status != "pending":
-        flash_t("already_decided", "err")
-    else:
-        db = get_db()
-        db.execute("UPDATE password_requests SET status=?, decided_at=?, decided_by=? WHERE id=? AND status='pending'",
-                   ("approved" if decision == "approve" else "rejected", now(), g.user["id"], rid))
-        db.execute("UPDATE notifications SET is_read=1 WHERE type='password_request' AND ref_id=?", (rid,))
-        audit("password_request." + decision, "user", req["user_id"])
-        u = q("SELECT email, username FROM users WHERE id=?", (req["user_id"],), one=True)
-        link = url_for("auth.forgot_status", token=req["token"], _external=True)
-        if decision == "approve":
-            subj, body = "PCCMS: your password reset was approved", ("Hello %s,\n\nThe Medical Claims Department approved your password reset request.\nOpen this link and choose a new password (valid for %d hours):\n%s\n\nIf you did not ask for this, tell the Medical Claims Department." % (u["username"], APPROVED_TTL_HOURS, link))
-        else:
-            subj, body = "PCCMS: your password reset was not approved", "Hello %s,\n\nYour password reset request was not approved. Please contact the Medical Claims Department." % u["username"]
-        rid_mail = queue_mail(u["email"], subj, body)
-        db.commit()
-        send_pending(rid_mail, u["email"], subj, body)
-        flash_t("decided")
+    decide_password_request(rid, decision)
     return redirect(url_for("officer.notifications"))
 
 

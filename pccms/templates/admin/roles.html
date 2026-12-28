@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_roles') }}{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>{{ t('nav_roles') }}</h1><div class="muted">{{ t('roles_hint') }}</div></div></div>
+{% set y, n = 'yes', '' %}
+<div class="tablewrap"><table>
+  <thead><tr><th>{{ t('task') }}</th>{% for r in ('clinic_admin','claims_officer','finance','system_admin') %}<th>{{ t('role_' ~ r) }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for row in (('can_create',y,n,n,n),('can_review',n,y,n,n),('can_settle',n,n,y,n),('can_medical','own_clinic',y,n,n),('can_clinics',n,y,n,n),('can_requests',n,y,n,y),('can_users',n,n,n,y),('can_audit',n,y,n,'audit_partial'),('can_system',n,n,n,y)) %}
+  <tr><td><strong>{{ t(row[0]) }}</strong></td>{% for c in row[1:] %}<td>{% if c %}<span class="pill active">{{ t(c) }}</span>{% else %}<span class="muted">{{ t('no') }}</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+{% endblock %}

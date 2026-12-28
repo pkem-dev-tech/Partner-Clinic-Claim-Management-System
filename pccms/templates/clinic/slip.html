@@ -10,7 +10,7 @@
     <div style="text-align:right"><strong>{{ t('batch_no') }}: {{ b.batch_no }}</strong><br>{{ t('date') }}: {{ fdatetime(b.created_at) }}</div>
   </div>
   <h2 style="text-align:center;margin:1.2rem 0 .2rem">{{ t('slip_title_doc') if b.batch_type == 'document_submission' else t('slip_title_pay') }}</h2>
-  <p style="text-align:center;margin-top:0">{{ t('slip_to') }}: {{ company_name }} — {{ t('dept') }}</p>
+  <p style="text-align:center;margin-top:0">{{ t('slip_to') }}: {{ company_name }} — {{ t('dept') }}{% if company.address %}<br>{{ company.address }}{% endif %}{% if company.hotline %}<br>{{ t('hotline') }}: {{ company.hotline }}{% endif %}</p>
   <table>
     <thead><tr><th>#</th><th>{{ t('claim_no') }}</th><th>{{ t('insured_name') }}</th><th>{{ t('patient_name') }}</th><th>{{ t('claim_code') }}</th><th>{{ t('admit_date') }}</th><th class="num">{{ t('amount') }}</th></tr></thead>
     <tbody>{% for r in items %}<tr><td>{{ loop.index }}</td><td>{{ r.claim_no }}</td><td>{{ r.insured_name }}</td><td>{{ r.patient_name }}</td><td>{{ r.claim_type }}</td><td>{{ fdate(r.admit_date) }}</td><td class="num">{{ money(r.slip_cents) }}</td></tr>{% endfor %}

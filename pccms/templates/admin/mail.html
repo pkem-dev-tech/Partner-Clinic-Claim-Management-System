@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pager with context %}
+{% block title %}{{ t('nav_mail') }}{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>{{ t('nav_mail') }}</h1><div class="muted">{{ t('mail_hint') }}</div></div></div>
+{% if not smtp %}<div class="warn">{{ t('mail_off') }}</div>{% endif %}
+<form class="filters" method="get"><div><label for="st">{{ t('status') }}</label><select id="st" name="status"><option value="">{{ t('all') }}</option>{% for k in ('sent','queued','failed','saved') %}<option value="{{ k }}" {{ 'selected' if args.get('status') == k }}>{{ t('m_' ~ k) }}</option>{% endfor %}</select></div><button class="btn primary">{{ t('filter') }}</button></form>
+<div class="tablewrap"><table><thead><tr><th>{{ t('mail_to') }}</th><th>{{ t('subject') }}</th><th>{{ t('created_on') }}</th><th>{{ t('status') }}</th><th>{{ t('actions') }}</th></tr></thead>
+  <tbody>{% for m in rows %}<tr><td>{{ m.to_email }}</td><td>{{ m.subject }}</td><td class="nowrap">{{ fdatetime(m.created_at) }}</td><td><span class="pill {{ {'sent':'active','failed':'Reject','queued':'Send'}.get(m.status,'inactive') }}">{{ t('m_' ~ m.status) }}</span>{% if m.error %}<div class="hint wrap">{{ m.error }}</div>{% endif %}</td>
+    <td>{% if smtp and m.status in ('failed','saved') %}<form method="post" action="{{ url_for('admin.mail_resend', mid=m.id) }}" data-once><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn sm">{{ t('send_again') }}</button></form>{% endif %}</td></tr>{% else %}<tr><td colspan="5" class="empty">{{ t('no_mail') }}</td></tr>{% endfor %}</tbody></table></div>
+{{ pager(pg, 'admin.mail', args) }}
+{% endblock %}

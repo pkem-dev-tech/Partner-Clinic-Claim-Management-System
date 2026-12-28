@@ -27,6 +27,7 @@ Foreign keys are enforced (`PRAGMA foreign_keys = ON`); the database runs in WAL
 | `audit_log` | Who did what | `user_id`, `action`, `entity`, `entity_id`, `detail`, `ip`, `created_at` |
 | `settings` | Key / value texts | `key`, `value` |
 | `outbox` | Every e-mail the system wrote | `to_email`, `subject`, `body`, `status` (saved / queued / sent / failed), `error`, `sent_at` |
+| `announcements` | Messages the System Admin shows after sign-in | `message`, `audience` (`all`, `clinic_admin`, `claims_officer`, `finance`), `show_until`, `is_active` (0 = stopped, kept as history), `created_by` |
 
 ### Relationships (summary)
 

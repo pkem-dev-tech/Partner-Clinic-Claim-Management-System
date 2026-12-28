@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_health') }}{% endblock %}
+{% macro state(ok) %}<span class="pill {{ 'active' if ok else 'Reject' }}">{{ t('h_ok') if ok else t('h_bad') }}</span>{% endmacro %}
+{% block content %}
+<div class="pagehead"><div><h1>{{ t('nav_health') }}</h1><div class="muted">{{ t('health_hint') }}</div></div><form method="post" action="{{ url_for('admin.backup') }}" data-once><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn primary">{{ t('backup_now') }}</button></form></div>
+<div class="grid g2 stack"><div class="card"><h2>{{ t('system_state') }}</h2><dl class="facts">
+  <dt>{{ t('h_db') }}</dt><dd>{{ state(h.db_ok) }} {{ size(h.db_size) }}</dd><dt>{{ t('h_main') }}</dt><dd>{{ state(h.main_ok) }}</dd><dt>{{ t('h_files') }}</dt><dd>{{ h.files }} ({{ size(h.files_size) }})</dd><dt>{{ t('h_disk') }}</dt><dd>{{ size(h.disk_free) }}</dd>
+  <dt>{{ t('h_mail') }}</dt><dd><span class="pill {{ 'active' if h.smtp else 'inactive' }}">{{ t('h_setup') if h.smtp else t('h_not_setup') }}</span></dd></dl></div>
+<div class="card"><h2>{{ t('backups') }}</h2>{% if backup_old %}<div class="warn">{{ t('todo_backup') }}</div>{% endif %}
+  {% if backups %}<table><thead><tr><th>{{ t('created_on') }}</th><th>{{ t('file') }}</th><th class="num">{{ t('size') }}</th></tr></thead><tbody>{% for b in backups[:20] %}<tr><td class="nowrap">{{ fdatetime(b.created) }}</td><td>{{ b.name }}</td><td class="num nowrap">{{ size(b.size) }}</td></tr>{% endfor %}</tbody></table>{% else %}<p class="muted">{{ t('no_backups') }}</p>{% endif %}
+  <p class="hint">{{ t('backup_where') }}</p></div></div>
+{% endblock %}

@@ -13,7 +13,8 @@ PCCMS is a classic server-rendered Flask application: Jinja templates, one SQLit
 | `views_clinic.py` | Clinic area (always filtered by `g.user["clinic_id"]`) |
 | `views_officer.py` | Officer area: clinics, patient list, review actions, deduction, document request, dashboard, notifications, audit |
 | `views_finance.py` | Finance area: To settle, Settled, settle action, CSV |
-| `views_admin.py` | System Admin: users and audit trail |
+| `views_admin.py` | System Admin: dashboard, users, clinic access, password requests, security rules, audit trail, announcements, e-mail, backup and health, company settings |
+| `admin_tools.py` | Data for the admin report (counts only), open tasks, health check, backups |
 | `views_common.py` | Claim detail page, tracking JSON, file download / ZIP, slips, language switch |
 | `db.py` | Schema creation, migrations, demo seed, CLI commands |
 | `maindb.py`, `members.py` | Simulated main insurance database and the single gateway the pages use (`members.source()`) |
@@ -69,8 +70,12 @@ Clinic **Tracking** â†’ search insured and/or beneficiary (at least 2 letters) â
 * Uploads: extension allow-list, magic-byte check, random stored names, size and count limits, served through an authorised route (never from a public folder).
 * Exports: CSV / Excel cells starting with `= + - @` are neutralised (`csv_safe`).
 * Redirect targets from forms go through `safe_next` (local paths only). Numeric ids go through `to_id` and the `<id:...>` URL converter.
+* System Admin privacy: the report holds counts per day, clinic and status only; `SAFE_DETAIL` in `views_admin.py` lists the audit actions whose detail the admin may see or search, everything else is hidden; e-mail texts are never shown (they can contain a reset link); backups stay in `instance/backups/` (not downloadable, `secret.key` is not included).
+* Sign-in rules (`SECURITY_RULES` in `core.py`) are stored in `settings`; a missing or damaged value falls back to the default.
 * Roles: System Admin and Finance cannot open the claim detail page; Finance lists show amounts and the clinic's bank account only.
 
 ## Front end
+
+The System Admin report is `static/js/bi.js`: the server sends grouped counts once, the browser filters them (dropdown filters, click on a bar or slice, focus mode, show as table).
 
 `templates/base.html` (layout, menu per role, language / theme switch), `_macros.html` (status pill, tracking dialog), page templates per role. `static/js/app.js` provides: menu, theme, auto-submit filters, the Add / Added records list (`#review-form`, `#batch-form`), tracking dialog, insured-name suggestions, double-submit protection (`data-once`). `static/css/app.css` has light and dark colour tokens and the responsive rules.

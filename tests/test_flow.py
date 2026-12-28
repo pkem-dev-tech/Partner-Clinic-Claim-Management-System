@@ -549,7 +549,7 @@ def _admin(app):
 
 def test_admin_cannot_open_claims_or_other_areas(app):
     a, db = _admin(app)
-    assert a.get("/").location.endswith("/admin/users")
+    assert a.get("/").location.endswith("/admin/dashboard")
     cid = db.execute("SELECT id FROM claims LIMIT 1").fetchone()[0]
     for url in ("/officer/dashboard", "/officer/patients", "/clinic/patients", "/clinic/analysis", "/claims/%d" % cid, "/claims/%d/tracking" % cid):
         assert a.get(url).status_code == 403, url

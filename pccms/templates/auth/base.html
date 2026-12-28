@@ -1,3 +1,4 @@
+{% from "_switches.html" import lang_switch, theme_switch with context %}
 <!doctype html>
 <html lang="{{ 'km' if lang == 'km' else 'en' }}" data-theme="light">
 <head>
@@ -9,11 +10,11 @@
 <body>
 <div class="authwrap"><div style="width:100%;max-width:410px">
   <div class="authtop">
-    <div class="seg"><a href="{{ url_for('common.set_lang', code='en', next=request.path) }}" class="{{ 'on' if lang == 'en' }}">English</a><a href="{{ url_for('common.set_lang', code='km', next=request.path) }}" class="{{ 'on' if lang == 'km' }}">ខ្មែរ</a></div>
-    <div class="seg"><button type="button" data-theme-btn="light">{{ t('light') }}</button><button type="button" data-theme-btn="dark">{{ t('dark') }}</button></div>
+    {{ lang_switch(request.path) }}{{ theme_switch() }}
   </div>
   {% for m in get_flashed_messages() %}<div class="flash {{ m[0] }}">{{ m[1] }}</div>{% endfor %}
   {% block body %}{% endblock %}
+  {% if company.hotline %}<p class="muted authhelp">{{ t('hotline') }}: {{ company.hotline }}</p>{% endif %}
 </div></div>
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>

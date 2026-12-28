@@ -1,3 +1,4 @@
+{% from "_switches.html" import lang_switch, theme_switch with context %}
 <!doctype html>
 <html lang="{{ 'km' if lang == 'km' else 'en' }}" data-theme="light">
 <head>
@@ -7,6 +8,28 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
 <body>
+{# Menu icons: 24 x 24 line drawings, coloured by the text colour #}
+{% set ICONS = {
+  'dashboard': 'M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z',
+  'clinic': 'M4 21V7l8-4 8 4v14M2.5 21h19M12 8v6M9 11h6M9.5 21v-3.5h5V21',
+  'patient': 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 21c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5',
+  'users': 'M9 11a3.6 3.6 0 1 0 0-7.2A3.6 3.6 0 0 0 9 11zM2.5 20c0-3.6 2.9-5.8 6.5-5.8s6.5 2.2 6.5 5.8M15.5 4.2a3.6 3.6 0 0 1 0 6.6M18 14.8c2.2.8 3.5 2.6 3.5 5.2',
+  'bell': 'M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 2h-15zM10 21h4',
+  'audit': 'M6 3h9l4 4v14H6zM14.5 3v4.5H19M9.5 12h6M9.5 16h6',
+  'wallet': 'M3.5 7.5h17V19h-17zM3.5 7.5 16 4v3.5M16 13.2h1.5',
+  'done': 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12.3l2.8 2.8L16 9.6',
+  'key': 'M8 19.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM11.3 11.7 19.5 3.5M16 7l3 3',
+  'roles': 'M3.5 5h17v14h-17zM8.5 12.2a1.9 1.9 0 1 0 0-3.8 1.9 1.9 0 0 0 0 3.8zM5.8 16c.3-1.5 1.3-2.2 2.7-2.2s2.4.7 2.7 2.2M14.5 10h3.5M14.5 14h3.5',
+  'shield': 'M12 3l7.5 2.8V11c0 4.8-3 8.2-7.5 10-4.5-1.8-7.5-5.2-7.5-10V5.8zM8.8 11.8l2.3 2.3 4.2-4.4',
+  'database': 'M4.5 6c0-1.7 3.4-3 7.5-3s7.5 1.3 7.5 3-3.4 3-7.5 3-7.5-1.3-7.5-3zM4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3',
+  'megaphone': 'M4 10v4h3.5L17 19V5L7.5 10zM8 14l1.3 5.5h2.4L10.5 15M20 10v4',
+  'mail': 'M3.5 5.5h17v13h-17zM3.5 6.5l8.5 6.5 8.5-6.5',
+  'settings': 'M4 7h9M17 7h3M4 17h3M11 17h9M15 9.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4zM9 19.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z',
+  'search': 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.3 15.3 20.5 20.5',
+  'send': 'M20.5 3.5 3.5 10.5l6.5 3 3 6.5zM10 13.5l4.5-4.5',
+  'history': 'M4 12a8 8 0 1 0 2.6-5.9L4 8.5M4 4v4.5h4.5M12 8v4.3l3 1.8',
+  'chart': 'M4 4v16h16M8.5 16v-4M12.5 16V8M16.5 16v-6'
+} %}
 {% set officer = g.user and g.user.role == 'claims_officer' %}
 {% set sysadmin = g.user and g.user.role == 'system_admin' %}
 {% set finance = g.user and g.user.role == 'finance' %}
@@ -15,22 +38,18 @@
     <button type="button" class="hamburger" id="navtoggle" aria-label="{{ t('menu') }}" aria-expanded="true" aria-controls="sidebar"><i></i><i></i><i></i></button>
     <a class="brand-top" href="/"><img src="{{ url_for('static', filename='img/logo-hands-white.png') }}" alt="People &amp; Partners"><span class="bt">People &amp; Partners<small>Insurance PLC · PCCMS</small></span></a>
     <span class="spacer"></span>
-    <span class="muted">{{ t('language') }}</span>
-    <div class="seg"><a href="{{ url_for('common.set_lang', code='en', next=request.full_path.rstrip('?')) }}" class="{{ 'on' if lang == 'en' }}">English</a><a href="{{ url_for('common.set_lang', code='km', next=request.full_path.rstrip('?')) }}" class="{{ 'on' if lang == 'km' }}">ខ្មែរ</a></div>
-    <div class="seg"><button type="button" data-theme-btn="light">{{ t('light') }}</button><button type="button" data-theme-btn="dark">{{ t('dark') }}</button></div>
+    {% set here = request.full_path.rstrip('?') %}
+    <div class="top-prefs">{{ lang_switch(here) }}{{ theme_switch() }}</div>
     {% if g.user %}
-    {% if officer %}<a class="btn sm" href="{{ url_for('officer.notifications', unread=1) }}" title="{{ t('nav_notifications') }}" aria-label="{{ t('nav_notifications') }}">🔔{% if unread_count %} <span class="badge-count">{{ unread_count }}</span>{% endif %}</a>{% endif %}
-    {% if g.user and not officer and not sysadmin and not finance %}<a class="btn sm" href="{{ url_for('clinic.notifications') }}" title="{{ t('nav_notifications') }}" aria-label="{{ t('nav_notifications') }}">🔔{% if unread_count %} <span class="badge-count">{{ unread_count }}</span>{% endif %}</a>{% endif %}
+    {% if not sysadmin and not finance %}<a class="iconbtn" href="{{ url_for('officer.notifications', unread=1) if officer else url_for('clinic.notifications') }}" title="{{ t('nav_notifications') }}" aria-label="{{ t('nav_notifications') }}{% if unread_count %} ({{ unread_count }}){% endif %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ ICONS.bell }}"/></svg>{% if unread_count %}<span class="badge-count">{{ unread_count }}</span>{% endif %}</a>{% endif %}
+    {% set role_name = g.user.clinic_name or t('role_' ~ g.user.role) %}
     <div class="menu">
-      <button class="userchip" data-menu aria-label="{{ t('profile') }}"><span class="av">{{ g.user.username[:1]|upper }}</span>{{ g.user.username }}</button>
+      <button type="button" class="userchip" data-menu aria-label="{{ t('profile') }}: {{ g.user.username }}"><span class="av">{{ g.user.username[:1]|upper }}</span><span class="un">{{ g.user.username }}<small>{{ role_name }}</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 9.500l5.500 5.500 5.500-5.500"/></svg></button>
       <div class="menu-pop">
-        <div class="who"><strong>{{ g.user.username }}</strong><div class="muted">{{ g.user.clinic_name or (t('role_system_admin') if sysadmin else (t('role_finance') if finance else t('role_officer'))) }}</div></div>
-        <div class="menu-prefs">
-          <div class="seg"><a href="{{ url_for('common.set_lang', code='en', next=request.full_path.rstrip('?')) }}" class="{{ 'on' if lang == 'en' }}">English</a><a href="{{ url_for('common.set_lang', code='km', next=request.full_path.rstrip('?')) }}" class="{{ 'on' if lang == 'km' }}">ខ្មែរ</a></div>
-          <div class="seg"><button type="button" data-theme-btn="light">{{ t('light') }}</button><button type="button" data-theme-btn="dark">{{ t('dark') }}</button></div>
-        </div>
-        <a href="{{ url_for('auth.change_password') }}">{{ t('change_password') }}</a>
-        <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>{{ t('logout') }}</button></form>
+        <div class="who"><strong>{{ g.user.username }}</strong><div class="muted">{{ role_name }}</div></div>
+        <div class="menu-prefs">{{ lang_switch(here) }}{{ theme_switch() }}</div>
+        <a href="{{ url_for('auth.change_password') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ ICONS.key }}"/></svg>{{ t('change_password') }}</a>
+        <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H5v16h9M10 12h10.500M17 8.500l3.500 3.500-3.500 3.500"/></svg>{{ t('logout') }}</button></form>
       </div>
     </div>
     {% endif %}
@@ -39,27 +58,33 @@
   <aside class="sidebar" id="sidebar">
     <div class="navtitle">{{ t('menu') }}</div>
     <nav class="nav">
-      {% set ep = request.endpoint %}
+      {% set ep = request.endpoint or '' %}
+      {% macro item(url, key, icon, active, badge=0) %}<a href="{{ url }}" class="{{ 'active' if active }}"{% if active %} aria-current="page"{% endif %}><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ ICONS[icon] }}"/></svg><span class="nl">{{ t(key) }}</span>{% if badge %}<span class="badge-count">{{ badge }}</span>{% endif %}</a>
+      {% endmacro %}
       {% if officer %}
-        <a href="{{ url_for('officer.dashboard') }}" class="{{ 'active' if ep == 'officer.dashboard' }}">{{ t('nav_dashboard') }}</a>
-        <a href="{{ url_for('officer.clinics') }}" class="{{ 'active' if ep and ep.startswith('officer.clinic') }}">{{ t('nav_clinics') }}</a>
-        <a href="{{ url_for('officer.patients') }}" class="{{ 'active' if ep and ep.startswith('officer.patients') }}">{{ t('nav_patients') }}</a>
-        <a href="{{ url_for('officer.notifications') }}" class="{{ 'active' if ep == 'officer.notifications' }}">{{ t('nav_notifications') }}{% if unread_count %}<span class="badge-count">{{ unread_count }}</span>{% endif %}</a>
-        <a href="{{ url_for('officer.audit_trail') }}" class="{{ 'active' if ep == 'officer.audit_trail' }}">{{ t('nav_audit') }}</a>
+        {{ item(url_for('officer.dashboard'), 'nav_dashboard', 'dashboard', ep == 'officer.dashboard') }}
+        {{ item(url_for('officer.clinics'), 'nav_clinics', 'clinic', ep.startswith('officer.clinic')) }}
+        {{ item(url_for('officer.patients'), 'nav_patients', 'patient', ep.startswith('officer.patients')) }}
+        {{ item(url_for('officer.notifications'), 'nav_notifications', 'bell', ep == 'officer.notifications', unread_count) }}
+        {{ item(url_for('officer.audit_trail'), 'nav_audit', 'audit', ep == 'officer.audit_trail') }}
       {% elif finance %}
-        <a href="{{ url_for('finance.index') }}" class="{{ 'active' if ep == 'finance.index' and request.args.get('view') != 'done' }}">{{ t('nav_finance_todo') }}</a>
-        <a href="{{ url_for('finance.index', view='done') }}" class="{{ 'active' if ep == 'finance.index' and request.args.get('view') == 'done' }}">{{ t('nav_finance_done') }}</a>
+        {{ item(url_for('finance.index'), 'nav_finance_todo', 'wallet', ep == 'finance.index' and request.args.get('view') != 'done') }}
+        {{ item(url_for('finance.index', view='done'), 'nav_finance_done', 'done', ep == 'finance.index' and request.args.get('view') == 'done') }}
       {% elif sysadmin %}
-        <a href="{{ url_for('admin.users') }}" class="{{ 'active' if ep and ep.startswith('admin.user') }}">{{ t('nav_users') }}</a>
-        <a href="{{ url_for('admin.audit_trail') }}" class="{{ 'active' if ep == 'admin.audit_trail' }}">{{ t('nav_audit') }}</a>
+        {{ item(url_for('admin.dashboard'), 'nav_dashboard', 'dashboard', ep == 'admin.dashboard') }}
+        {% for group, items in (('grp_people', (('users','nav_users','users'),('clinic_access','nav_clinic_access','clinic'),('requests','nav_requests','key'),('roles','nav_roles','roles'))),
+                                ('grp_safety', (('security','nav_security','shield'),('audit_trail','nav_audit','audit'),('health','nav_health','database'))),
+                                ('grp_system', (('news','nav_news','megaphone'),('mail','nav_mail','mail'),('settings','nav_company','settings')))) %}
+        <div class="navgroup"><span>{{ t(group) }}</span></div>
+        {% for view, key, icon in items %}{{ item(url_for('admin.' ~ view), key, icon, ep == 'admin.' ~ view or (view == 'users' and ep.startswith('admin.user'))) }}{% endfor %}{% endfor %}
       {% else %}
-        <a href="{{ url_for('clinic.tracking') }}" class="{{ 'active' if ep == 'clinic.tracking' }}">{{ t('nav_tracking') }}</a>
-        <a href="{{ url_for('clinic.patients') }}" class="{{ 'active' if ep and (ep.startswith('clinic.patients') or ep.startswith('clinic.claim')) }}">{{ t('nav_patients') }}</a>
-        <a href="{{ url_for('clinic.documents') }}" class="{{ 'active' if ep == 'clinic.documents' }}">{{ t('nav_docs') }}</a>
-        <a href="{{ url_for('clinic.payments') }}" class="{{ 'active' if ep == 'clinic.payments' }}">{{ t('nav_payment') }}</a>
-        <a href="{{ url_for('clinic.batches') }}" class="{{ 'active' if ep in ('clinic.batches','clinic.slip') }}">{{ t('nav_batches') }}</a>
-        <a href="{{ url_for('clinic.notifications') }}" class="{{ 'active' if ep == 'clinic.notifications' }}">{{ t('nav_notifications') }}{% if unread_count %}<span class="badge-count">{{ unread_count }}</span>{% endif %}</a>
-        <a href="{{ url_for('clinic.analysis') }}" class="{{ 'active' if ep == 'clinic.analysis' }}">{{ t('nav_analysis') }}</a>
+        {{ item(url_for('clinic.tracking'), 'nav_tracking', 'search', ep == 'clinic.tracking') }}
+        {{ item(url_for('clinic.patients'), 'nav_patients', 'patient', ep.startswith('clinic.patients') or ep.startswith('clinic.claim')) }}
+        {{ item(url_for('clinic.documents'), 'nav_docs', 'send', ep == 'clinic.documents') }}
+        {{ item(url_for('clinic.payments'), 'nav_payment', 'wallet', ep == 'clinic.payments') }}
+        {{ item(url_for('clinic.batches'), 'nav_batches', 'history', ep in ('clinic.batches','clinic.slip')) }}
+        {{ item(url_for('clinic.notifications'), 'nav_notifications', 'bell', ep == 'clinic.notifications', unread_count) }}
+        {{ item(url_for('clinic.analysis'), 'nav_analysis', 'chart', ep == 'clinic.analysis') }}
       {% endif %}
     </nav>
   </aside>
@@ -67,6 +92,7 @@
   <div class="main">
     <main class="content">
       {% for m in get_flashed_messages() %}<div class="flash {{ m[0] }}" role="{{ 'alert' if m[0] == 'err' else 'status' }}">{{ m[1] }}</div>{% endfor %}
+      {% for a in announcements %}<div class="announce no-print" role="note"><strong>{{ t('announcement') }}</strong> {{ a.message }}</div>{% endfor %}
       {% block content %}{% endblock %}
     </main>
     <footer class="footer">{{ t('footer') }}</footer>
@@ -74,5 +100,6 @@
   </div>
 </div>
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
 </body>
 </html>

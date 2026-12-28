@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_dashboard') }}{% endblock %}
+{% block content %}
+{% set n = locked|length + waiting|length + (1 if failed_mail else 0) + (1 if backup_old else 0) %}
+<div class="pagehead"><div><h1>{{ t('todo_none') if n == 0 else (t('todo_one') if n == 1 else t('todo_many', n=n)) }}</h1><div class="muted">{{ company_name }}</div></div></div>
+{% if n %}<ul class="todo card">
+  {% for u in locked %}<li><div><strong>{{ t('todo_locked', name=u.username) }}</strong><p>{{ t('todo_locked_d', time=u.locked_until[11:16]) }}</p></div>
+    <form method="post" action="{{ url_for('admin.user_unlock', uid=u.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ url_for('admin.dashboard') }}"><button class="btn">{{ t('unlock') }}</button></form></li>{% endfor %}
+  {% for r in waiting %}<li><div><strong>{{ t('todo_request', name=r.username) }}</strong><p>{{ t('todo_request_d', time=fdatetime(r.created_at)) }}</p></div><a class="btn" href="{{ url_for('admin.requests') }}">{{ t('review') }}</a></li>{% endfor %}
+  {% if failed_mail %}<li><div><strong>{{ t('todo_mail', n=failed_mail) }}</strong><p>{{ t('todo_mail_d') }}</p></div><a class="btn" href="{{ url_for('admin.mail', status='failed') }}">{{ t('review') }}</a></li>{% endif %}
+  {% if backup_old %}<li><div><strong>{{ t('todo_backup') }}</strong><p>{{ t('todo_backup_d', time=fdatetime(last_backup) if last_backup else t('never')) }}</p></div>
+    <form method="post" action="{{ url_for('admin.backup') }}" data-once><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ url_for('admin.dashboard') }}"><button class="btn">{{ t('backup_now') }}</button></form></li>{% endif %}
+</ul>{% endif %}
+{% set L = {} %}
+{% for k in ('all','bi_filters','bi_clear','bi_refresh','bi_year','bi_date','bi_stage','bi_accounts','bi_active','bi_locked','bi_signins','bi_failed','bi_waiting','bi_newclaims','bi_actions','bi_signins_time','bi_claims_time','bi_by_role','bi_by_stage','bi_by_clinic','bi_failed_user','bi_signins_user','bi_user_table','bi_matrix','bi_unknown','bi_table','bi_chart','bi_focus','bi_empty','bi_hint','role_claims_officer','role_finance','role_clinic_admin','role_system_admin','active','inactive','locked','role','clinic','status','user','from','to','total','close','asked','nav_users','nav_security','nav_requests') + STATUSES %}{% set _ = L.update({k: t(k)}) %}{% endfor %}
+{% set _ = L.update({'bi_days': t('bi_days', n='#'), 'bi_chosen': t('bi_chosen', n='#'), 'bi_updated': t('bi_updated', time='#')}) %}
+<section class="bi" id="bi" aria-label="{{ t('nav_dashboard') }}" data-json='{{ data|tojson }}' data-labels='{{ L|tojson }}' data-urls='{{ {"nav_users": url_for("admin.users"), "nav_security": url_for("admin.security"), "nav_requests": url_for("admin.requests")}|tojson }}'><noscript><p class="empty">{{ t('bi_noscript') }}</p></noscript></section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/bi.js') }}"></script>{% endblock %}

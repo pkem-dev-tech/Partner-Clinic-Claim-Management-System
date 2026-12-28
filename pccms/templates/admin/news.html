@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_news') }}{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>{{ t('nav_news') }}</h1><div class="muted">{{ t('news_hint') }}</div></div></div>
+<form class="card narrow" method="post" novalidate><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><h2>{{ t('new_announcement') }}</h2>
+  <div class="field {{ 'err' if errs.message }}"><label for="message" class="req">{{ t('message') }}</label><textarea id="message" name="message" rows="3" maxlength="300" required>{{ f.message or '' }}</textarea>{% if errs.message %}<div class="errmsg">{{ t(errs.message) }}</div>{% endif %}</div>
+  <div class="grid g2"><div class="field {{ 'err' if errs.audience }}"><label for="audience">{{ t('show_to') }}</label><select id="audience" name="audience">{% for a in audiences %}<option value="{{ a }}" {{ 'selected' if f.audience == a }}>{{ t('aud_all') if a == 'all' else t('role_' ~ a) }}</option>{% endfor %}</select></div>
+  <div class="field {{ 'err' if errs.show_until }}"><label for="show_until" class="req">{{ t('show_until') }}</label><input id="show_until" name="show_until" type="date" min="{{ today }}" value="{{ f.show_until or today }}" required>{% if errs.show_until %}<div class="errmsg">{{ t(errs.show_until) }}</div>{% endif %}</div></div>
+  <button class="btn primary">{{ t('publish') }}</button></form>
+<div class="tablewrap"><table><thead><tr><th>{{ t('message') }}</th><th>{{ t('show_to') }}</th><th>{{ t('show_until') }}</th><th>{{ t('status') }}</th><th>{{ t('actions') }}</th></tr></thead>
+  <tbody>{% for a in rows %}{% set live = a.is_active and a.show_until >= today %}<tr><td class="wrap">{{ a.message }}</td><td>{{ t('aud_all') if a.audience == 'all' else t('role_' ~ a.audience) }}</td><td class="nowrap">{{ fdate(a.show_until) }}</td><td><span class="pill {{ 'active' if live else 'inactive' }}">{{ t('showing') if live else (t('ended') if a.is_active else t('stopped')) }}</span></td>
+    <td>{% if live %}<form method="post" action="{{ url_for('admin.news_stop', aid=a.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn sm">{{ t('stop_showing') }}</button></form>{% endif %}</td></tr>{% else %}<tr><td colspan="5" class="empty">{{ t('no_news') }}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pager with context %}
+{% block title %}{{ t('nav_requests') }}{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>{{ t('nav_requests') }}</h1><div class="muted">{{ t('requests_hint') }}</div></div></div>
+<div class="tablewrap"><table>
+  <thead><tr><th>{{ t('username') }}</th><th>{{ t('clinic') }}</th><th>{{ t('contact') }}</th><th>{{ t('asked') }}</th><th>{{ t('status') }}</th><th>{{ t('decided_by') }}</th><th>{{ t('actions') }}</th></tr></thead>
+  <tbody>{% for r, st in rows %}<tr>
+    <td><strong>{{ r.username }}</strong></td><td>{{ r.clinic_name or '—' }}</td><td>{{ r.contact_name or '—' }}<br><span class="muted">{{ r.contact_phone or '' }}</span></td><td class="nowrap">{{ fdatetime(r.created_at) }}</td>
+    <td><span class="pill {{ {'pending':'Pending','approved':'approved','used':'active','rejected':'rejected'}.get(st, 'inactive') }}">{{ t(st) }}</span></td><td>{{ r.decided_name or '—' }}</td>
+    <td class="nowrap">{% if st == 'pending' %}{% for d, cls in (('approve','primary'),('reject','danger')) %}<form method="post" action="{{ url_for('admin.request_decision', rid=r.id, decision=d) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn sm {{ cls }}">{{ t(d) }}</button></form> {% endfor %}{% endif %}</td></tr>
+  {% else %}<tr><td colspan="7" class="empty">{{ t('none') }}</td></tr>{% endfor %}</tbody></table></div>
+{{ pager(pg, 'admin.requests', request.args) }}
+{% endblock %}

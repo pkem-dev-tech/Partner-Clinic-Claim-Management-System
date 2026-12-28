@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_security') }}{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>{{ t('nav_security') }}</h1><div class="muted">{{ t('security_hint') }}</div></div></div>
+<div class="grid g2 stack">
+  <form class="card" method="post" novalidate><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><h2>{{ t('signin_rules') }}</h2>
+    {% for k, (default, low, high) in rules.items() %}<div class="field {{ 'err' if errs.get(k) }}"><label for="{{ k }}">{{ t(k) }}</label><input id="{{ k }}" name="{{ k }}" type="number" min="{{ low }}" max="{{ high }}" value="{{ values[k] }}" required aria-describedby="{{ k }}-h"><div class="{{ 'errmsg' if errs.get(k) else 'hint' }}" id="{{ k }}-h">{{ t('range', low=low, high=high) }}</div></div>{% endfor %}
+    <p class="hint">{{ t('rules_hint') }}</p><button class="btn primary">{{ t('save_rules') }}</button></form>
+  <div class="card"><h2>{{ t('locked_accounts') }}</h2>
+    {% if locked %}<table><thead><tr><th>{{ t('username') }}</th><th>{{ t('unlocks_at') }}</th><th></th></tr></thead><tbody>{% for u in locked %}<tr><td><strong>{{ u.username }}</strong><br><span class="muted">{{ u.clinic_name or '' }}</span></td><td>{{ u.locked_until[11:16] }}</td><td class="right"><form method="post" action="{{ url_for('admin.user_unlock', uid=u.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ url_for('admin.security') }}"><button class="btn sm">{{ t('unlock') }}</button></form></td></tr>{% endfor %}</tbody></table>
+    {% else %}<p class="muted">{{ t('no_locked') }}</p>{% endif %}</div>
+</div>
+<h2>{{ t('recent_failed') }}</h2>
+<div class="tablewrap"><table><thead><tr><th>{{ t('time') }}</th><th>{{ t('name_typed') }}</th><th>{{ t('result') }}</th><th>IP</th></tr></thead>
+  <tbody>{% for r in failed %}<tr><td class="nowrap">{{ fdatetime(r.created_at) }}</td><td>{{ r.detail or '—' }}</td><td>{{ t('result_locked') if r.action == 'login.locked' else (t('result_wrong') if r.entity_id else t('result_unknown')) }}</td><td>{{ r.ip }}</td></tr>{% else %}<tr><td colspan="4" class="empty">{{ t('none') }}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

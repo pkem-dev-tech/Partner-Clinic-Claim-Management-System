@@ -214,3 +214,14 @@ CREATE TABLE IF NOT EXISTS outbox (
     error      TEXT,
     sent_at    TEXT
 );
+
+-- Messages the System Admin shows to everyone or to one role after sign-in.
+CREATE TABLE IF NOT EXISTS announcements (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    message    TEXT NOT NULL,
+    audience   TEXT NOT NULL CHECK (audience IN ('all','clinic_admin','claims_officer','finance')),
+    show_until TEXT NOT NULL,                        -- last day it is shown (YYYY-MM-DD)
+    is_active  INTEGER NOT NULL DEFAULT 1,           -- 0 = stopped by the admin (kept as history)
+    created_by INTEGER REFERENCES users(id),
+    created_at TEXT NOT NULL
+);

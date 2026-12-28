@@ -2,7 +2,7 @@
 
 ```
 pip install -r requirements-dev.txt
-pytest -q          # 143 tests, about 2 minutes
+pytest -q          # 158 tests, about 3 minutes
 ```
 
 Every test builds its own temporary instance folder with demo data (`flask init-db --seed` equivalent), so tests never touch your real `instance/`.
@@ -13,6 +13,7 @@ Every test builds its own temporary instance folder with demo data (`flask init-
 | `tests/test_regression.py` | 52 | One test per defect found in QA: lenient dates, NaN amounts, non-ASCII CSRF tokens, huge or malformed ids, duplicate clinics / e-mails, password-reset expiry, upload checks, CSV / Excel formula injection, schema auto-creation, admin role rules, SMTP / outbox |
 | `tests/test_v6.py` | 21 | Simulated main database rules, migration from an older schema (`tests/legacy_schema_v5.sql`) and from the pre-Finance statuses (`PaymentDone` / `Outstanding`), Tracking, Add buttons (no tick boxes), history filters and exports, Data Analysis filters and Excel |
 | `tests/test_v15.py` | 5 | Open redirect through `next`, `²`-style ids that crashed `int()`, malformed dashboard year |
+| `tests/test_v17.py` | 15 | System Admin: every page in both languages, access by role, report counts and privacy, unlock, password requests, security rules, announcements, e-mail resend, backups, company settings, audit privacy, upgrade keeps all rows |
 
 Shared helpers (`app` fixture, `login`, `post`, `token`, `claim_data`, `verify`) live in `tests/test_flow.py`.
 

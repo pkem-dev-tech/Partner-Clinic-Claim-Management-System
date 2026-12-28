@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field with context %}
+{% block title %}{{ t('nav_company') }}{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>{{ t('nav_company') }}</h1><div class="muted">{{ t('company_hint') }}</div></div></div>
+<form class="card narrow" method="post" novalidate><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{{ field('company_name','company_name',f,errs,attrs='maxlength="200"') }}{{ field('hotline','hotline',f,errs,attrs='maxlength="20"') }}{{ field('address','company_address',f,errs,attrs='maxlength="200"') }}<button class="btn primary">{{ t('save_settings') }}</button></form>
+{% endblock %}

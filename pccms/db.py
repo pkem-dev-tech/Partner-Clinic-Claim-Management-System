@@ -12,7 +12,7 @@ from flask.cli import with_appcontext
 from werkzeug.security import generate_password_hash
 
 from . import maindb
-from .core import CLAIM_TYPES, EMAIL_RE, TZ, USERNAME_RE, password_problem
+from .core import CLAIM_TYPES, EMAIL_RE, TZ, USERNAME_RE, password_problem, security_rule
 
 log = logging.getLogger("pccms.db")
 
@@ -61,6 +61,7 @@ PLAIN_INDEXES = (
     ("idx_claims_created", "claims(created_at)"),
     ("idx_notif_clinic", "notifications(clinic_id)"),
     ("idx_audit_created", "audit_log(created_at)"),
+    ("idx_audit_action", "audit_log(action, user_id, created_at)"),
     ("idx_pwreq_user", "password_requests(user_id, status)"),
     ("idx_batches_clinic", "transmittal_batches(clinic_id, id)"),
 )
@@ -368,7 +369,7 @@ def create_officer_command(username, email, password):
     if not EMAIL_RE.match(email):
         problems.append("email is not valid")
     if password_problem(password):
-        problems.append("password: at least 8 characters with upper-case, lower-case and a digit")
+        problems.append("password: at least %d characters with upper-case, lower-case and a digit" % security_rule("min_password_length"))
     if problems:
         raise click.ClickException("; ".join(problems))
     con = connect(current_app.config["DATABASE"])
@@ -397,7 +398,7 @@ def create_admin_command(username, email, password):
     if not EMAIL_RE.match(email):
         problems.append("email is not valid")
     if password_problem(password):
-        problems.append("password: at least 8 characters with upper-case, lower-case and a digit")
+        problems.append("password: at least %d characters with upper-case, lower-case and a digit" % security_rule("min_password_length"))
     if problems:
         raise click.ClickException("; ".join(problems))
     con = connect(current_app.config["DATABASE"])

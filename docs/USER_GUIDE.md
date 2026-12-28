@@ -73,8 +73,14 @@ Open the claim, read the reason, press **Edit**, correct it and save: the claim 
 ## 5. System Admin
 
 * **Users** — filter by role / status; **Add user** (Claims Officer, Finance, Clinic Admin for an existing clinic, or another System Admin); edit username and e-mail; switch on / off; **reset password** (a temporary password is shown once and must be changed at the next login). You cannot switch off or reset yourself, and the last active admin cannot be switched off.
-* **Audit Trail** — all actions of all users.
-* The Admin cannot open claims or patient data.
+* **Dashboard** — first what needs your attention, then the report. Click a bar or slice to filter everything; click it again to clear; hold Ctrl or Cmd to choose more than one. Use the dropdowns at the top for dates, role, clinic and claim status. Everything is on one page. Click a number card or a chart title to open a pop-up with the details.
+* **Clinic access** — logins of each clinic; **Add login** opens the user form for that clinic.
+* **Password requests** — call the clinic to verify the person, then approve or reject. The Claims Officer can also decide.
+* **Security** — sign-in rules, locked accounts (**Unlock account**) and failed sign-ins.
+* **Audit Trail** — all actions of all users, with filters and CSV. Details that may name a patient are hidden.
+* **Backup and health** — **Back up now** saves both databases and the uploaded files in `instance/backups/`. To restore, stop the server and unzip a backup into `instance/`.
+* **Announcements** — a message for everyone or one role until a chosen date. **E-mail** — sent and failed messages. **Company settings** — name, hotline and address.
+* The Admin cannot open claims or patient data; the report shows claim counts only.
 * The first Admin is created in the terminal with `flask create-admin`. Clinics are created by the Claims Officer, so create the officer first, then the clinics.
 
 ## 6. Quick answers

@@ -90,18 +90,22 @@ def create_app(test_config=None):
 
     @app.context_processor
     def inject():
-        unread, company = 0, "Insurance Company"
+        unread, company, news, contact = 0, "Insurance Company", [], {}
         try:
             if g.get("user") and g.user["role"] == "claims_officer":
                 unread = core.q("SELECT COUNT(*) n FROM notifications WHERE is_read=0", one=True)["n"]
             elif g.get("user") and g.user["role"] == "clinic_admin":
                 unread = core.q("SELECT COUNT(*) n FROM clinic_notifications WHERE clinic_id=? AND is_read=0", (g.user["clinic_id"],), one=True)["n"]
             company = core.get_setting("company_name", company)
+            contact = {k: core.get_setting(k) for k in ("hotline", "address")}
+            if g.get("user"):
+                news = core.q("SELECT message FROM announcements WHERE is_active=1 AND show_until>=? AND audience IN ('all',?) ORDER BY id DESC",
+                              (core.today(), g.user["role"]))
         except Exception:                              # an error page must still render if the DB is the problem
             pass
         return dict(t=core.t, lang=core.lang(), csrf_token=core.csrf_token, money=core.money, fdate=core.fdate,
                     fdatetime=core.fdatetime, unread_count=unread, STATUSES=core.STATUSES,
-                    CLAIM_TYPES=core.CLAIM_TYPES, INSURED_COMPANIES=core.INSURED_COMPANIES, company_name=company, today=core.today())
+                    CLAIM_TYPES=core.CLAIM_TYPES, INSURED_COMPANIES=core.INSURED_COMPANIES, company_name=company, company=contact, announcements=news, today=core.today())
 
     @app.after_request
     def security_headers(resp):

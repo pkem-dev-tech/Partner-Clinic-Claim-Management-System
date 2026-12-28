@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_clinic_access') }}{% endblock %}
+{% block content %}
+<div class="pagehead"><div><h1>{{ t('nav_clinic_access') }}</h1><div class="muted">{{ t('clinic_access_hint') }}</div></div></div>
+<div class="tablewrap"><table>
+  <thead><tr><th>{{ t('clinic') }}</th><th>{{ t('city') }}</th><th>{{ t('username') }}</th><th>{{ t('last_signin') }}</th><th>{{ t('status') }}</th><th>{{ t('actions') }}</th></tr></thead>
+  <tbody>{% for r in rows %}<tr>
+    <td><strong>{{ r.clinic_name }}</strong><br><span class="muted">{{ r.clinic_code }}</span></td><td>{{ r.city_province }}</td><td>{{ r.username or '—' }}</td><td class="nowrap">{{ fdatetime(r.last_login) if r.last_login else t('never') }}</td>
+    <td>{% if r.clinic_status != 'active' %}<span class="pill inactive">{{ t('clinic_off') }}</span>{% elif not r.uid %}<span class="pill Pending">{{ t('no_login') }}</span>{% elif not r.is_active %}<span class="pill inactive">{{ t('inactive') }}</span>{% elif r.locked_until and r.locked_until > now %}<span class="pill Reject">{{ t('locked') }}</span>{% else %}<span class="pill active">{{ t('active') }}</span>{% endif %}</td>
+    <td class="nowrap">{% if r.uid %}<a class="btn sm" href="{{ url_for('admin.users', s=r.username) }}">{{ t('view') }}</a> {% endif %}<a class="btn sm" href="{{ url_for('admin.user_new', role='clinic_admin', clinic=r.id) }}">{{ t('add_login') }}</a></td></tr>
+  {% else %}<tr><td colspan="6" class="empty">{{ t('none') }}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

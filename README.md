@@ -1,4 +1,4 @@
-# PCCMS — Partner Clinic Claim Management System (version 16)
+# PCCMS — Partner Clinic Claim Management System (version 17)
 
 A Flask + SQLite web application that lets the panel clinics of an insurer (People & Partners Insurance PLC, fictional use case)
 verify a patient's insurance card, register and send medical claims, and follow every claim until the money is paid.
@@ -39,7 +39,7 @@ Special rules
 | Panel Clinic | Tracking (find the insured / beneficiary, compare the policy with the card, **New Record**) · Patient Information · Document to Insurance · Payment from Insurance · Transmittal History · Notifications · Data Analysis (filters, statistics, charts, Excel download) |
 | Claims Officer | Dashboard · Panel Clinics (create / edit / switch on-off, clinic login is created with the clinic) · Patient Information (all clinics: filters, print, CSV, file download/ZIP, review actions, deduction, document request) · Notifications (incl. password-reset requests) · Audit Trail |
 | Finance | To settle · Settled (CSV export). Sees amounts and the clinic's bank details only — never medical details |
-| System Admin | Users (create, edit, switch on/off, reset password) · Audit Trail. Cannot open claims |
+| System Admin | Dashboard (to-do list and an interactive report in the style of BI Desktop) · Users (create, edit, switch on/off, unlock, reset password, CSV) · Clinic access · Password requests · Roles and access · Security (sign-in rules, locked accounts) · Audit Trail (patient details hidden, CSV) · Backup and health · Announcements · E-mail (resend) · Company settings. Cannot open claims; sees claim counts only |
 
 Screenshots: `docs/screenshots/`. Walk-through for each role: `docs/USER_GUIDE.md`.
 
@@ -108,7 +108,7 @@ the whole `instance/` folder (SQLite is in WAL mode: copy `pccms.sqlite3*` toget
 
 ```
 pip install -r requirements-dev.txt
-pytest                         # 143 tests, about 2 minutes
+pytest                         # 158 tests, about 3 minutes
 ```
 
 `docs/TESTING.md` explains what is covered.
@@ -123,6 +123,7 @@ pccms/                  the application package
   services.py           business logic: status machine, deductions, document requests, notifications, analytics
   views_*.py            routes: auth, clinic, officer, finance, admin, common
   db.py                 schema creation, migrations, demo seed, CLI commands
+  admin_tools.py        System Admin: report data, open tasks, health check, backups
   maindb.py, members.py simulated main insurance database and the gateway used by the pages
   mailer.py             outbox + optional SMTP sending
   i18n.py               English / Khmer texts
@@ -134,7 +135,7 @@ docs/                   architecture, database, user guide, testing, changelog, 
 
 ## Security notes
 
-CSRF tokens, hashed passwords (PBKDF2), login lock-out (5 failures → 10 minutes), forced password change for new accounts,
+CSRF tokens, hashed passwords (PBKDF2), login lock-out (5 failures → 10 minutes by default; the System Admin can change both), forced password change for new accounts,
 approval-based password reset (requests expire after 48 h / 24 h), row-level clinic isolation, role checks on every route,
 parameterised SQL (LIKE wildcards escaped), upload allow-list (PDF, PNG, JPG, WEBP, DOCX, XLSX; max 10 MB each, 15 per claim) with a magic-byte check and
 random stored names, strict Content-Security-Policy (no inline scripts), `no-store` caching of data pages, CSV/Excel formula-injection guard,

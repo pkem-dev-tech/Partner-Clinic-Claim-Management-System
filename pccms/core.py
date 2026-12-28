@@ -7,7 +7,7 @@ import sqlite3
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 
-from flask import abort, current_app, flash, g, redirect, request, session, url_for
+from flask import abort, current_app, flash, g, has_app_context, redirect, request, session, url_for
 
 from .i18n import tr
 
@@ -74,6 +74,25 @@ def get_setting(key, default=""):
     return row["value"] if row else default
 
 
+def set_setting(key, value):
+    get_db().execute("INSERT INTO settings(key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (key, str(value)))
+
+
+# Sign-in rules the System Admin can change: key -> (default, lowest, highest). A missing or damaged value falls back to the default.
+SECURITY_RULES = {"max_failed_logins": (5, 3, 10), "lock_minutes": (10, 5, 120), "min_password_length": (8, 8, 14)}
+
+
+def security_rule(key):
+    default, low, high = SECURITY_RULES[key]
+    if not has_app_context():
+        return default
+    try:
+        n = int(get_setting(key, default))
+    except (ValueError, sqlite3.Error):
+        return default
+    return n if low <= n <= high else default
+
+
 # ---------------------------------------------------------------- CSRF
 def csrf_token():
     if "_csrf" not in session:
@@ -125,7 +144,7 @@ def login_required(role=None):
 
 def home_for(user):
     if user["role"] == "system_admin":
-        return url_for("admin.users")
+        return url_for("admin.dashboard")
     if user["role"] == "finance":
         return url_for("finance.index")
     return url_for("officer.dashboard") if user["role"] == "claims_officer" else url_for("clinic.tracking")
@@ -137,6 +156,8 @@ def lang():
 
 
 def t(key, **kw):
+    if key in ("pw_short", "err_password"):
+        kw.setdefault("n", security_rule("min_password_length"))
     return tr(key, lang(), **kw)
 
 
@@ -194,7 +215,7 @@ EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 def password_problem(pw):
     """Return an i18n key describing why the password is weak, or None."""
-    if len(pw) < 8:
+    if len(pw) < security_rule("min_password_length"):
         return "pw_short"
     if len(pw) > 128:
         return "pw_long"
